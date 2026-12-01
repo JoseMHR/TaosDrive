@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaosHub - Configuración</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <h1>📂 TaosHub</h1>
+    </header>
+
+    <main class="setup-main">
+        <div class="setup-card">
+            <h2>Elige la carpeta a compartir</h2>
+            <p class="setup-hint">Selecciona con el explorador de abajo, o escribe/pega la ruta directamente.</p>
+
+            <div class="setup-path-row">
+                <input type="text" id="pathInput" class="path-input" placeholder="Ej. D:/0Compartida">
+                <button id="useButton" class="primary-button">Usar esta carpeta</button>
+            </div>
+            <p id="setupError" class="setup-error" hidden></p>
+
+            <div class="explorer">
+                <div class="explorer-bar">
+                    <button id="upButton" class="explorer-up" title="Subir un nivel">⬆ Subir</button>
+                    <span id="explorerCurrentPath" class="explorer-current">Unidades disponibles</span>
+                </div>
+                <div id="explorerList" class="explorer-list"></div>
+            </div>
+
+            <a id="cancelLink" href="/" class="cancel-link" hidden>Cancelar y volver</a>
+        </div>
+    </main>
+
+    <script src="/static/setup.js"></script>
+</body>
+</html>

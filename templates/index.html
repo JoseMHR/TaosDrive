@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaosHub</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <h1>📂 TaosHub</h1>
+    </header>
+
+    <div class="topbar">
+        <div class="topbar-info">
+            <span class="topbar-label">Carpeta base:</span>
+            <span id="rootPathText" class="topbar-path">-</span>
+        </div>
+        <a href="/setup" class="topbar-change-link">Cambiar carpeta</a>
+    </div>
+
+    <main>
+        <nav id="breadcrumbs" class="breadcrumbs"></nav>
+
+        <div class="toolbar">
+            <input type="file" id="fileInput" multiple hidden>
+            <input type="file" id="folderInput" webkitdirectory multiple hidden>
+            <button onclick="document.getElementById('fileInput').click()">Subir archivos</button>
+            <button onclick="document.getElementById('folderInput').click()">Subir carpeta</button>
+            <span id="uploadStatus" class="upload-status"></span>
+
+            <div class="view-toggle">
+                <button id="listViewButton" class="view-toggle-button active" title="Vista de lista">☰</button>
+                <button id="gridViewButton" class="view-toggle-button" title="Vista de iconos">▦</button>
+            </div>
+        </div>
+
+        <div id="fileArea">
+            <table id="fileTable" class="file-table">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>Nombre</th>
+                        <th>Tamaño</th>
+                        <th>Modificado</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="fileTableBody"></tbody>
+            </table>
+
+            <div id="fileGrid" class="file-grid" hidden></div>
+
+            <p id="emptyMessage" class="empty-message" hidden>Esta carpeta está vacía.</p>
+        </div>
+    </main>
+
+    <div id="dropOverlay" class="drop-overlay">
+        <div class="drop-overlay-card">
+            <div class="drop-overlay-icon">⬇️</div>
+            <p class="drop-overlay-title">Suelta aquí para subir</p>
+            <p class="drop-overlay-subtitle">Archivos sueltos o carpetas completas</p>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
