@@ -12,6 +12,14 @@
 
 ---
 
+## 📸 Vista Previa
+
+<p align="center">
+  <img src="./docs/screenshot.png" width="85%" alt="Interfaz web de TaosDrive" />
+</p>
+
+---
+
 ## ✨ Características Principales
 
 - **Arranque con doble clic**: Ejecuta `start_taosdrive.bat` en Windows o `start_taosdrive.command` en macOS y se abrirá automáticamente el navegador.
