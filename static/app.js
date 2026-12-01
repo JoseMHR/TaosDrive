@@ -1,6 +1,6 @@
 let currentPath = "";
 let currentItems = [];
-let viewMode = localStorage.getItem("taoshub_view_mode") || "list";
+let viewMode = localStorage.getItem("taosdrive_view_mode") || "list";
 
 document.addEventListener("DOMContentLoaded", () => {
     setViewMode(viewMode);
@@ -11,6 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("folderInput").addEventListener("change", (e) => uploadFiles(e.target.files, true));
     document.getElementById("listViewButton").addEventListener("click", () => setViewMode("list"));
     document.getElementById("gridViewButton").addEventListener("click", () => setViewMode("grid"));
+    document.getElementById("copyLanUrlBtn").addEventListener("click", copyLanUrl);
 
     setupDragAndDrop();
 });
@@ -20,8 +21,33 @@ async function loadRootInfo() {
         const response = await fetch("/api/root-info");
         const json = await response.json();
         document.getElementById("rootPathText").textContent = json.root || "-";
+        document.getElementById("lanUrlText").textContent = json.lan_url || window.location.origin;
     } catch (error) {
         // Silencioso: no es crítico para el resto de la interfaz.
+    }
+}
+
+async function copyLanUrl() {
+    const urlText = document.getElementById("lanUrlText").textContent;
+    const btn = document.getElementById("copyLanUrlBtn");
+    if (!urlText || urlText === "-") return;
+
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(urlText);
+        } else {
+            const temp = document.createElement("textarea");
+            temp.value = urlText;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand("copy");
+            document.body.removeChild(temp);
+        }
+        const orig = btn.textContent;
+        btn.textContent = "Copiada ✓";
+        setTimeout(() => { btn.textContent = orig; }, 1600);
+    } catch (error) {
+        // Ignorar si el navegador bloquea el portapapeles.
     }
 }
 

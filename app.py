@@ -1,14 +1,12 @@
 """
-TaosHub (versión Python) - Servidor minimalista para compartir una carpeta
-en la red local: navegar, subir y descargar ficheros/carpetas.
+TaosDrive - Servidor minimalista en Python para compartir una carpeta en tu red
+local: navegar, subir y descargar ficheros/carpetas desde cualquier dispositivo.
 
 No requiere ninguna dependencia externa (solo librería estándar).
 
 Uso:
-    python app.py
-
-La carpeta a compartir se elige de forma visual desde el navegador
-(asistente en /setup) la primera vez, y se recuerda en config.json.
+    Doble clic en start_taosdrive.bat (Windows) o start_taosdrive.command (macOS)
+    o por terminal: python app.py [ruta_carpeta] [--no-browser]
 """
 
 import io
@@ -16,7 +14,11 @@ import json
 import mimetypes
 import os
 import re
+import socket
 import string
+import sys
+import threading
+import webbrowser
 import zipfile
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -32,11 +34,38 @@ TEMPLATES_DIR = BASE_DIR / "templates"
 STATIC_DIR = BASE_DIR / "static"
 CONFIG_PATH = BASE_DIR / "config.json"
 
-DEFAULT_ROOT_CANDIDATES = ["D:/0Compartida", "D:/", "C:/"]
-
-# Se rellena al arrancar (leyendo config.json) y puede cambiar en caliente
-# desde el asistente /setup sin reiniciar el servidor.
+# Se rellena al arrancar (leyendo config.json o Downloads por defecto) y puede
+# cambiar en caliente desde el asistente /setup sin reiniciar el servidor.
 ROOT_DIR: Optional[Path] = None
+
+
+def get_default_downloads_dir() -> Path:
+    """Devuelve la carpeta Downloads/Descargas del usuario en Windows, macOS o Linux."""
+    home = Path.home()
+    for name in ("Downloads", "Descargas"):
+        candidate = home / name
+        if candidate.is_dir():
+            return candidate
+    return home
+
+
+def get_local_ip() -> str:
+    """Detecta la IP local en la red LAN para compartirla con otros dispositivos."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+            sock.connect(("8.8.8.8", 80))
+            ip = sock.getsockname()[0]
+            if ip and not ip.startswith("127."):
+                return ip
+    except OSError:
+        pass
+    try:
+        ip = socket.gethostbyname(socket.gethostname())
+        if ip:
+            return ip
+    except OSError:
+        pass
+    return "127.0.0.1"
 
 
 class PathNotAllowedError(Exception):
@@ -81,12 +110,8 @@ def list_available_drives() -> list:
 
 
 def suggest_default_root() -> str:
-    """Sugiere una carpeta por defecto para el asistente visual: prueba
-    D:/0Compartida, luego D:/ y finalmente C:/ (la primera que exista)."""
-    for candidate in DEFAULT_ROOT_CANDIDATES:
-        if Path(candidate).is_dir():
-            return candidate
-    return DEFAULT_ROOT_CANDIDATES[0]
+    """Sugiere la carpeta Downloads/Descargas del sistema por defecto."""
+    return str(get_default_downloads_dir())
 
 
 def set_root_folder(raw_path: str) -> Path:
@@ -180,8 +205,8 @@ def parse_multipart(body: bytes, boundary: bytes):
     return fields, files
 
 
-class TaosHubRequestHandler(BaseHTTPRequestHandler):
-    server_version = "TaosHubPython/1.0"
+class TaosDriveRequestHandler(BaseHTTPRequestHandler):
+    server_version = "TaosDrive/1.0"
 
     # --- Helpers de respuesta -------------------------------------------------
 
@@ -248,8 +273,13 @@ class TaosHubRequestHandler(BaseHTTPRequestHandler):
             elif route == "/api/default-root":
                 self._send_json({"success": True, "path": suggest_default_root()})
             elif route == "/api/root-info":
-                self._send_json({"success": True, "configured": ROOT_DIR is not None,
-                                  "root": str(ROOT_DIR) if ROOT_DIR else None})
+                lan_ip = get_local_ip()
+                self._send_json({
+                    "success": True,
+                    "configured": ROOT_DIR is not None,
+                    "root": str(ROOT_DIR) if ROOT_DIR else None,
+                    "lan_url": f"http://{lan_ip}:{PORT}",
+                })
             else:
                 self._error(404, "Ruta no encontrada.")
         except PathNotAllowedError:
@@ -438,19 +468,36 @@ class TaosHubRequestHandler(BaseHTTPRequestHandler):
 def main():
     global ROOT_DIR
 
-    ROOT_DIR = load_root_folder()
+    args = [a for a in sys.argv[1:] if a != "--no-browser"]
+    no_browser = "--no-browser" in sys.argv[1:]
+
+    if args:
+        try:
+            ROOT_DIR = set_root_folder(args[0])
+        except ValueError as exc:
+            print(f"Error en la ruta indicada: {exc}")
+            sys.exit(1)
+    else:
+        ROOT_DIR = load_root_folder()
+        if ROOT_DIR is None:
+            ROOT_DIR = get_default_downloads_dir()
+
+    lan_ip = get_local_ip()
+    lan_url = f"http://{lan_ip}:{PORT}"
+    local_url = f"http://localhost:{PORT}"
 
     print("\n============================================================")
-    print("           TaosHub (Python) está listo.")
-    if ROOT_DIR:
-        print(f"  Carpeta compartida: {ROOT_DIR}")
-    else:
-        print("  Carpeta compartida: sin configurar todavía.")
-        print(f"  Configúrala en: http://localhost:{PORT}/setup")
-    print(f"  Accede en: http://localhost:{PORT}")
+    print("                  TaosDrive está listo.")
+    print(f"  Carpeta compartida : {ROOT_DIR}")
+    print(f"  URL en red local   : {lan_url}  <-- Usa esta en otro PC/móvil")
+    print(f"  URL en este equipo : {local_url}")
     print("============================================================\n")
 
-    server = ThreadingHTTPServer((HOST, PORT), TaosHubRequestHandler)
+    server = ThreadingHTTPServer((HOST, PORT), TaosDriveRequestHandler)
+
+    if not no_browser:
+        threading.Timer(0.6, lambda: webbrowser.open(local_url)).start()
+
     try:
         server.serve_forever()
     except KeyboardInterrupt:

@@ -166,6 +166,37 @@ tr.item-row:hover {
     text-decoration: underline;
 }
 
+.topbar-lan {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+}
+
+.topbar-lan-url {
+    background: #fff;
+    border: 1px solid #d0d5e0;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-family: "Consolas", monospace;
+    font-weight: 600;
+    color: #2d3142;
+}
+
+.topbar-copy-btn {
+    background: #4062bb;
+    color: #fff;
+    border: none;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.topbar-copy-btn:hover {
+    background: #324e94;
+}
+
 /* --- Toggle de vista lista/cuadrícula --- */
 
 .view-toggle {

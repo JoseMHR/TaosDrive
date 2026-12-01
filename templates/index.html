@@ -3,18 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TaosHub</title>
+    <title>TaosDrive</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
     <header>
-        <h1>📂 TaosHub</h1>
+        <h1>📂 TaosDrive</h1>
     </header>
 
     <div class="topbar">
         <div class="topbar-info">
             <span class="topbar-label">Carpeta base:</span>
             <span id="rootPathText" class="topbar-path">-</span>
+        </div>
+        <div class="topbar-lan">
+            <span class="topbar-label">Red local:</span>
+            <code id="lanUrlText" class="topbar-lan-url">-</code>
+            <button id="copyLanUrlBtn" type="button" class="topbar-copy-btn">Copiar URL</button>
         </div>
         <a href="/setup" class="topbar-change-link">Cambiar carpeta</a>
     </div>
